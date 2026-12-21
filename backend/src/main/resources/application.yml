@@ -1,0 +1,53 @@
+spring:
+  application:
+    name: greenpulse-backend
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: always
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when_authorized
+
+greenpulse:
+  security:
+    jwt-secret: ${GREENPULSE_JWT_SECRET:greenpulse-dev-secret-key-change-in-production-min-32-bytes-2026}
+    jwt-expiration-ms: ${GREENPULSE_JWT_EXPIRATION_MS:86400000}
+  integrations:
+    docker:
+      host: ${GREENPULSE_DOCKER_HOST:http://localhost:2375}
+      enabled: ${GREENPULSE_DOCKER_ENABLED:true}
+    jenkins:
+      url: ${GREENPULSE_JENKINS_URL:http://localhost:8085}
+      username: ${GREENPULSE_JENKINS_USERNAME:admin}
+      api-token: ${GREENPULSE_JENKINS_API_TOKEN:}
+    slack:
+      webhook-url: ${GREENPULSE_SLACK_WEBHOOK_URL:}
+      channel: ${GREENPULSE_SLACK_CHANNEL:#greenpulse-alerts}
+    terraform:
+      working-dir: ${GREENPULSE_TERRAFORM_WORKING_DIR:../terraform}
+      binary: ${GREENPULSE_TERRAFORM_BINARY:terraform}
+  carbon:
+    default-region: ${GREENPULSE_DEFAULT_REGION:IN-SOUTH}
+    default-intensity: ${GREENPULSE_DEFAULT_CARBON_INTENSITY:708.0}
+    default-pue: ${GREENPULSE_DEFAULT_PUE:1.58}

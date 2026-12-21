@@ -1,0 +1,125 @@
+name: greenpulse
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: greenpulse-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-greenpulse_root_dev}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-greenpulse}
+      MYSQL_USER: ${MYSQL_USER:-greenpulse_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-greenpulse_pass_dev}
+    ports:
+      - "3306:3306"
+    volumes:
+      - greenpulse_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-greenpulse_root_dev}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 768M
+    networks:
+      - greenpulse-net
+
+  greenpulse-backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: greenpulse-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: mysql
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-greenpulse}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:-greenpulse_user}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-greenpulse_pass_dev}
+      GREENPULSE_JWT_SECRET: ${GREENPULSE_JWT_SECRET:-greenpulse-dev-secret-key-change-in-production-min-32-bytes-2026}
+      GREENPULSE_DOCKER_HOST: ${GREENPULSE_DOCKER_HOST:-http://host.docker.internal:2375}
+      GREENPULSE_JENKINS_URL: ${GREENPULSE_JENKINS_URL:-http://jenkins:8080}
+      GREENPULSE_SLACK_WEBHOOK_URL: ${GREENPULSE_SLACK_WEBHOOK_URL:-}
+      GREENPULSE_SLACK_CHANNEL: ${GREENPULSE_SLACK_CHANNEL:-#greenpulse-alerts}
+    ports:
+      - "8080:8080"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: 1024M
+    networks:
+      - greenpulse-net
+
+  greenpulse-frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: greenpulse-frontend
+    restart: unless-stopped
+    depends_on:
+      - greenpulse-backend
+    ports:
+      - "3000:80"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+    networks:
+      - greenpulse-net
+
+  # Optional Monitoring Stack (start with: docker compose --profile monitoring up -d)
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: greenpulse-prometheus
+    profiles: ["monitoring"]
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    networks:
+      - greenpulse-net
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    container_name: greenpulse-grafana
+    profiles: ["monitoring"]
+    restart: unless-stopped
+    ports:
+      - "3001:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-greenpulse123}
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+    networks:
+      - greenpulse-net
+
+  # Optional Local Jenkins Server (start with: docker compose --profile ci up -d)
+  jenkins:
+    image: jenkins/jenkins:lts-jdk21
+    container_name: greenpulse-jenkins
+    profiles: ["ci"]
+    restart: unless-stopped
+    ports:
+      - "8085:8080"
+      - "50000:50000"
+    volumes:
+      - greenpulse_jenkins_home:/var/jenkins_home
+    networks:
+      - greenpulse-net
+
+volumes:
+  greenpulse_mysql_data:
+  greenpulse_jenkins_home:
+
+networks:
+  greenpulse-net:
+    driver: bridge

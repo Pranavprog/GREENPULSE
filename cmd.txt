@@ -1,0 +1,14 @@
+1)
+cd backend
+.\mvnw.cmd spring-boot:run
+
+2) 
+cd ..\frontend
+npm run dev
+
+cd "C:\Users\Pranav Kumar\Desktop\Devops\frontend"
+npm run dev
+
+
+webhook:
+https://api.slack.com/apps

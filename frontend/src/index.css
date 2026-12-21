@@ -1,0 +1,66 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #090C0B;
+    color: #E5ECE8;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+}
+
+.gp-card {
+  @apply bg-[#0F1412] border border-white/[0.07] rounded-xl;
+}
+
+.gp-card-header {
+  @apply px-5 py-3.5 border-b border-white/[0.06] flex items-center justify-between gap-3;
+}
+
+.gp-input {
+  @apply w-full bg-[#090D0C] border border-white/[0.1] rounded-lg px-3 py-2 text-sm text-slate-100 placeholder-slate-500 transition-colors focus:outline-none focus:border-emerald-500/70 focus:ring-1 focus:ring-emerald-500/30;
+}
+
+.gp-btn-primary {
+  @apply inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white transition-colors disabled:opacity-45 disabled:cursor-not-allowed;
+}
+
+.gp-btn-secondary {
+  @apply inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-slate-200 transition-colors disabled:opacity-45;
+}
+
+.gp-btn-danger {
+  @apply inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-rose-300 transition-colors disabled:opacity-45;
+}
+
+.gp-tabs {
+  @apply inline-flex items-center gap-1 p-1 rounded-lg bg-white/[0.03] border border-white/[0.06];
+}
+
+.gp-tab {
+  @apply px-3 py-1.5 rounded-md text-xs font-medium text-slate-400 hover:text-slate-200 transition-colors;
+}
+
+.gp-tab-active {
+  @apply px-3 py-1.5 rounded-md text-xs font-medium bg-white/[0.09] text-white;
+}

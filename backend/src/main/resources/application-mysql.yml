@@ -1,0 +1,8 @@
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/greenpulse?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${SPRING_DATASOURCE_USERNAME:greenpulse_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:greenpulse_pass_dev}
+  jpa:
+    database-platform: org.hibernate.dialect.MySQLDialect
